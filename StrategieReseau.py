@@ -7,11 +7,9 @@ class StrategieReseau:
 
 class StrategieReseauManuelle(StrategieReseau):
     def configurer(self, t: Terrain) -> tuple[int, dict[int, tuple[int, int]], list[int]]:
-        # RÉSEAU MANUEL = même principe que AUTO pour l’instant
         noeuds = {}
         arcs = []
 
-        # trouver entrée
         entree = None
         for y, ligne in enumerate(t.cases):
             for x, case in enumerate(ligne):
@@ -27,7 +25,6 @@ class StrategieReseauManuelle(StrategieReseau):
         noeuds[0] = entree
         nid = 1
 
-        # ajouter un noeud par client
         for y, ligne in enumerate(t.cases):
             for x, case in enumerate(ligne):
                 if case == Case.CLIENT:
@@ -40,16 +37,15 @@ class StrategieReseauManuelle(StrategieReseau):
 
 class StrategieReseauAuto(StrategieReseau):
     def configurer(self, t: Terrain) -> tuple[int, dict[int, tuple[int, int]], list[int]]:
-        # STRATÉGIE AUTO = réseau étoile simple
         noeuds = {}
         arcs = []
 
-        # trouver entrée
         entree = None
         for y, ligne in enumerate(t.cases):
             for x, case in enumerate(ligne):
                 if case == Case.ENTREE:
-                    entree = (x, y)
+                    # ICI : on met (ligne, colonne)
+                    entree = (y, x)
                     break
             if entree:
                 break
@@ -57,15 +53,17 @@ class StrategieReseauAuto(StrategieReseau):
         if not entree:
             return -1, {}, []
 
+        # noeud 0 = entrée (ligne, colonne)
         noeuds[0] = entree
         nid = 1
 
-        # ajouter noeuds clients
         for y, ligne in enumerate(t.cases):
             for x, case in enumerate(ligne):
                 if case == Case.CLIENT:
-                    noeuds[nid] = (x, y)
+                    # ICI : on met aussi (ligne, colonne)
+                    noeuds[nid] = (y, x)
                     arcs.append((0, nid))
                     nid += 1
 
         return 0, noeuds, arcs
+
